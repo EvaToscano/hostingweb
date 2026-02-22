@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ADKAR · Cultura de Ciberseguridad (TFG)</title>
+  <style>
+    :root{
+      --bg:#f6f9ff; --card:#ffffff; --ink:#0b1b33; --muted:#5a6b85; --line:rgba(11,27,51,.12);
+      --blue:#2b7cff; --blue2:#1f66e6; --blueSoft:rgba(43,124,255,.10); --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff 0%,var(--bg) 60%);color:var(--ink)}
+    header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.90);backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--line)}
+    .wrap{max-width:1180px;margin:0 auto;padding:16px 18px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;min-width:260px}
+    .pill{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#f2f6ff;font-weight:900;letter-spacing:.5px;color:var(--blue2)}
+    .brandTitle{font-weight:900;font-size:18px}
+    .nav{display:flex;gap:10px;align-items:center;justify-content:center;flex:1}
+    .btn{border:1px solid rgba(43,124,255,.35);background:#fff;color:var(--blue2);padding:10px 14px;border-radius:14px;font-weight:800;cursor:pointer}
+    .btn.primary{background:linear-gradient(180deg,var(--blue) 0%,var(--blue2) 100%);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(31,102,230,.18)}
+    .btn:active{transform:translateY(1px)}
+    .right{display:flex;align-items:center;gap:10px;min-width:280px;justify-content:flex-end}
+    .small{font-size:12px;color:var(--muted);font-weight:700;text-align:right;line-height:1.2}
+    main{padding:18px 0 48px}
+    .grid{display:grid;grid-template-columns:1.55fr .95fr;gap:18px;align-items:start}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}.right{justify-content:flex-start}.small{text-align:left}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 12px 30px rgba(11,27,51,.06)}
+    h1{margin:0 0 10px;font-size:34px;letter-spacing:-.5px}
+    h2{margin:0 0 8px;font-size:22px}
+    h3{margin:18px 0 10px;font-size:16px}
+    p{margin:10px 0;color:var(--muted);line-height:1.6}
+    .kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+    @media (max-width:760px){.kpis{grid-template-columns:1fr}}
+    .kpi{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+    .kpi .label{font-size:13px;color:rgba(11,27,51,.75);font-weight:900}
+    .kpi .value{font-size:28px;font-weight:1000;margin-top:4px}
+    .progressBar{height:10px;border-radius:999px;background:rgba(11,27,51,.08);overflow:hidden;margin-top:8px}
+    .progressBar>div{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:999px;transition:width .35s ease}
+    .note{background:var(--blueSoft);border:1px solid rgba(43,124,255,.18);padding:14px;border-radius:16px;color:rgba(11,27,51,.82);line-height:1.6;font-size:14px}
+    #fases{scroll-margin-top:95px}
+    .phaseTabs{display:flex;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .tab{border:1px solid rgba(11,27,51,.12);background:#fff;border-radius:999px;padding:10px 14px;font-weight:900;cursor:pointer;color:rgba(11,27,51,.82)}
+    .tab.active{background:var(--blueSoft);border-color:rgba(43,124,255,.35);color:var(--ink)}
+    .phase{display:none}
+    .phase.active{display:block}
+    .q{border:1px solid rgba(11,27,51,.10);border-radius:16px;padding:14px;background:#fff;margin:10px 0}
+    .qtitle{font-weight:900;margin-bottom:10px}
+    textarea{width:100%;min-height:92px;resize:vertical;border:1px solid rgba(11,27,51,.14);border-radius:14px;padding:12px;font-family:inherit;font-size:14px;outline:none}
+    textarea:focus{border-color:rgba(43,124,255,.55);box-shadow:0 0 0 4px rgba(43,124,255,.10)}
+    .options{display:grid;gap:8px}
+    .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid rgba(11,27,51,.10);cursor:pointer;user-select:none}
+    .opt input{margin-top:3px}
+    .opt:hover{border-color:rgba(43,124,255,.35);background:rgba(43,124,255,.06)}
+    .feedback{margin-top:10px;padding:12px;border-radius:16px;border:1px solid rgba(11,27,51,.12);background:#fff;color:rgba(11,27,51,.85);display:none}
+    .feedback.ok{border-color:rgba(0,170,120,.35);background:rgba(0,170,120,.08)}
+    .feedback.bad{border-color:rgba(230,80,80,.35);background:rgba(230,80,80,.08)}
+    footer{background:#fff;border-top:1px solid var(--line);padding:28px 18px;margin-top:30px}
+    .footerWrap{max-width:1180px;margin:0 auto}
+    .footerTitle{font-weight:1000;margin-bottom:6px}
+    .footerText{color:var(--muted);line-height:1.6}
+    .toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:9999}
+    .toast{width:min(420px,calc(100vw - 28px));border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 10px 30px rgba(11,27,51,.10)}
+    .dot{width:10px;height:10px;border-radius:50%;margin-top:4px;background:var(--blue)}
+    .toast h4{margin:0;font-size:13px}
+    .toast p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.35}
+    .toast button{margin-left:auto;background:transparent;border:none;font-size:18px;cursor:pointer;color:rgba(11,27,51,.55)}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">
+      <div class="pill">URJC</div>
+      <div class="brandTitle">ADKAR · Cultura de Ciberseguridad</div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="goInicio">Inicio</button>
+      <button class="btn" id="goFases">Fases</button>
+    </div>
+    <div class="right">
+      <div class="small">Prototipo TFG · Eva Toscano Varón</div>
+      <button class="btn" id="resetBtn">Reiniciar</button>
+      <button class="btn primary" id="saveBtn">Guardar progreso</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="inicio">
+    <div class="grid">
+      <div class="card">
+        <h1>Prototipo TFG: Implantación del modelo ADKAR para mejorar la ciberseguridad en una pyme</h1>
+        <p>
+          Esta herramienta web es un prototipo para apoyar un plan de gestión del cambio en una pyme de servicios profesionales.
+          El objetivo es guiar a los empleados por las cinco fases de ADKAR: <strong>Awareness</strong> (Conciencia),
+          <strong>Desire</strong> (Deseo), <strong>Knowledge</strong> (Conocimiento), <strong>Ability</strong> (Habilidad) y
+          <strong>Reinforcement</strong> (Refuerzo).
+        </p>
+        <p>
+          En cada fase se incluye una serie de ejercicios (preguntas abiertas y tipo test) para llevar a cabo la adopción del cambio de manera progresiva.
+        </p>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Progreso global</div>
+            <div class="value"><span id="globalPct">0</span>%</div>
+            <div class="progressBar"><div id="globalBar"></div></div>
+            <div style="margin-top:8px;color:var(--muted)">Completa fases para avanzar.</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Fases completadas</div>
+            <div class="value"><span id="doneCount">0</span>/5</div>
+            <div class="progressBar"><div id="doneBar"></div></div>
+            <div style="margin-top:8px;color:var(--muted)">Se marca al corregir cada fase.</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Último guardado</div>
+            <div class="value" style="font-size:22px;margin-top:10px" id="lastSaved">—</div>
+            <div style="margin-top:8px;color:var(--muted)">Uso local (sin servidor).</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <button class="btn primary" id="ctaFases">Ir a las fases</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cómo funciona</h2>
+        <p>
+          La herramienta está diseñada para ser simple y usable en una pyme. Cada fase tiene actividades alineadas con su objetivo dentro de ADKAR.
+        </p>
+        <div class="note">
+          <strong>Importante:</strong> este prototipo no envía información y solo guarda el progreso en tu navegador (localStorage).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fases" style="margin-top:18px">
+    <div class="card">
+      <h2>Fases ADKAR</h2>
+      <p>Selecciona una fase para ver explicación y preguntas.</p>
+      <div class="phaseTabs" role="tablist" aria-label="Fases ADKAR">
+        <button class="tab active" data-tab="Awareness">Awareness · Conciencia</button>
+        <button class="tab" data-tab="Desire">Desire · Deseo</button>
+        <button class="tab" data-tab="Knowledge">Knowledge · Conocimiento</button>
+        <button class="tab" data-tab="Ability">Ability · Habilidad</button>
+        <button class="tab" data-tab="Reinforcement">Reinforcement · Refuerzo</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <!-- Awareness -->
+      <div class="phase active" id="phase-Awareness">
+        <h2>Awareness (Conciencia)</h2>
+        <p><strong>Objetivo:</strong> comprender la necesidad del cambio y reconocer amenazas frecuentes en una pyme.</p>
+        <h3>Preguntas abiertas</h3>
+        <div class="q"><div class="qtitle">1) ¿Qué riesgos de ciberseguridad crees que afectan más a nuestro trabajo diario y por qué?</div><textarea data-open="aw_o1" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">2) ¿Cómo crees que un incidente de seguridad podría afectar a nuestros clientes y a la reputación de la empresa?</div><textarea data-open="aw_o2" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">3) ¿Qué situaciones reales has visto o escuchado relacionadas con phishing o suplantación de identidad en el trabajo?</div><textarea data-open="aw_o3" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <h3>Cuestionario (8 preguntas)</h3>
+        <form id="quiz-Awareness" data-phase="Awareness">
+          <div class="q"><div class="qtitle">1) El phishing consiste en:</div><div class="options">
+            <label class="opt"><input type="radio" name="aw1" value="0"> Un fallo del antivirus</label>
+            <label class="opt"><input type="radio" name="aw1" value="1"> Un intento de engañar para robar información</label>
+            <label class="opt"><input type="radio" name="aw1" value="0"> Una actualización del sistema</label>
+            <label class="opt"><input type="radio" name="aw1" value="0"> Un error de conexión</label>
+          </div></div>
+          <div class="q"><div class="qtitle">2) ¿Cuál sería el impacto principal de una fuga de datos?</div><div class="options">
+            <label class="opt"><input type="radio" name="aw2" value="0"> Ninguno si es interna</label>
+            <label class="opt"><input type="radio" name="aw2" value="1"> Pérdida de reputación y posibles sanciones</label>
+            <label class="opt"><input type="radio" name="aw2" value="0"> Solo afecta a IT</label>
+            <label class="opt"><input type="radio" name="aw2" value="0"> Solo afecta al cliente</label>
+          </div></div>
+          <div class="q"><div class="qtitle">3) La suplantación de identidad suele ocurrir cuando:</div><div class="options">
+            <label class="opt"><input type="radio" name="aw3" value="0"> Se cambia la contraseña</label>
+            <label class="opt"><input type="radio" name="aw3" value="1"> Alguien finge ser una persona de confianza</label>
+            <label class="opt"><input type="radio" name="aw3" value="0"> Se reinicia el ordenador</label>
+            <label class="opt"><input type="radio" name="aw3" value="0"> Se instala software</label>
+          </div></div>
+          <div class="q"><div class="qtitle">4) Los ciberdelincuentes suelen atacar a pymes porque:</div><div class="options">
+            <label class="opt"><input type="radio" name="aw4" value="0"> No tienen datos valiosos</label>
+            <label class="opt"><input type="radio" name="aw4" value="1"> Suelen tener menos protección</label>
+            <label class="opt"><input type="radio" name="aw4" value="0"> Son ilegales</label>
+            <label class="opt"><input type="radio" name="aw4" value="0"> Usan antivirus</label>
+          </div></div>
+          <div class="q"><div class="qtitle">5) Un correo urgente del “director” pidiendo transferencia es:</div><div class="options">
+            <label class="opt"><input type="radio" name="aw5" value="0"> Siempre legítimo</label>
+            <label class="opt"><input type="radio" name="aw5" value="1"> Un posible fraude</label>
+            <label class="opt"><input type="radio" name="aw5" value="0"> Algo habitual</label>
+            <label class="opt"><input type="radio" name="aw5" value="0"> Obligatorio responder</label>
+          </div></div>
+          <div class="q"><div class="qtitle">6) El robo de credenciales puede provocar:</div><div class="options">
+            <label class="opt"><input type="radio" name="aw6" value="1"> Accesos no autorizados</label>
+            <label class="opt"><input type="radio" name="aw6" value="0"> Mejora del rendimiento</label>
+            <label class="opt"><input type="radio" name="aw6" value="0"> Aumento de clientes</label>
+            <label class="opt"><input type="radio" name="aw6" value="0"> Copias de seguridad</label>
+          </div></div>
+          <div class="q"><div class="qtitle">7) La ciberseguridad es responsabilidad de:</div><div class="options">
+            <label class="opt"><input type="radio" name="aw7" value="0"> Solo IT</label>
+            <label class="opt"><input type="radio" name="aw7" value="0"> Solo dirección</label>
+            <label class="opt"><input type="radio" name="aw7" value="1"> Todos los empleados</label>
+            <label class="opt"><input type="radio" name="aw7" value="0"> Solo proveedores</label>
+          </div></div>
+          <div class="q"><div class="qtitle">8) Los datos confidenciales incluyen:</div><div class="options">
+            <label class="opt"><input type="radio" name="aw8" value="0"> Horario del comedor</label>
+            <label class="opt"><input type="radio" name="aw8" value="1"> Información de clientes</label>
+            <label class="opt"><input type="radio" name="aw8" value="0"> Noticias públicas</label>
+            <label class="opt"><input type="radio" name="aw8" value="0"> Redes sociales personales</label>
+          </div></div>
+          <button class="btn primary" type="button" data-action="grade">Corregir fase</button>
+          <div class="feedback" id="fb-Awareness"></div>
+        </form>
+      </div>
+
+      <!-- Desire -->
+      <div class="phase" id="phase-Desire">
+        <h2>Desire (Deseo)</h2>
+        <p><strong>Objetivo:</strong> aumentar la motivación para participar y mantener buenas prácticas.</p>
+        <h3>Preguntas abiertas</h3>
+        <div class="q"><div class="qtitle">1) ¿Qué te motivaría a seguir buenas prácticas de ciberseguridad en tu trabajo diario?</div><textarea data-open="d_o1" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">2) ¿Qué barreras encuentras para aplicar medidas de seguridad en tu día a día?</div><textarea data-open="d_o2" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">3) ¿Qué apoyos necesitarías por parte de la empresa para mejorar la seguridad?</div><textarea data-open="d_o3" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <h3>Cuestionario (8 preguntas)</h3>
+        <form id="quiz-Desire" data-phase="Desire">
+          <div class="q"><div class="qtitle">1) Seguir buenas prácticas de seguridad ayuda a:</div><div class="options">
+            <label class="opt"><input type="radio" name="d1" value="1"> Evitar problemas personales y empresariales</label>
+            <label class="opt"><input type="radio" name="d1" value="0"> Perder tiempo</label>
+            <label class="opt"><input type="radio" name="d1" value="0"> Reducir clientes</label>
+            <label class="opt"><input type="radio" name="d1" value="0"> Complicar el trabajo</label>
+          </div></div>
+          <div class="q"><div class="qtitle">2) Usar contraseñas seguras es importante porque:</div><div class="options">
+            <label class="opt"><input type="radio" name="d2" value="0"> Es obligatorio sin motivo</label>
+            <label class="opt"><input type="radio" name="d2" value="1"> Protege accesos a sistemas</label>
+            <label class="opt"><input type="radio" name="d2" value="0"> Solo afecta a IT</label>
+            <label class="opt"><input type="radio" name="d2" value="0"> No sirve de mucho</label>
+          </div></div>
+          <div class="q"><div class="qtitle">3) La formación en ciberseguridad debería ser:</div><div class="options">
+            <label class="opt"><input type="radio" name="d3" value="0"> Puntual y única</label>
+            <label class="opt"><input type="radio" name="d3" value="1"> Continua</label>
+            <label class="opt"><input type="radio" name="d3" value="0"> Opcional siempre</label>
+            <label class="opt"><input type="radio" name="d3" value="0"> Solo para nuevos empleados</label>
+          </div></div>
+          <div class="q"><div class="qtitle">4) Reportar un incidente ayuda a:</div><div class="options">
+            <label class="opt"><input type="radio" name="d4" value="1"> Evitar daños mayores</label>
+            <label class="opt"><input type="radio" name="d4" value="0"> Generar problemas</label>
+            <label class="opt"><input type="radio" name="d4" value="0"> Perder tiempo</label>
+            <label class="opt"><input type="radio" name="d4" value="0"> Castigar empleados</label>
+          </div></div>
+          <div class="q"><div class="qtitle">5) ¿Qué motiva más a cumplir normas?</div><div class="options">
+            <label class="opt"><input type="radio" name="d5" value="1"> Comprender los riesgos</label>
+            <label class="opt"><input type="radio" name="d5" value="0"> Ignorar las consecuencias</label>
+            <label class="opt"><input type="radio" name="d5" value="0"> Evitar preguntar</label>
+            <label class="opt"><input type="radio" name="d5" value="0"> No cambiar hábitos</label>
+          </div></div>
+          <div class="q"><div class="qtitle">6) La seguridad mejora cuando:</div><div class="options">
+            <label class="opt"><input type="radio" name="d6" value="1"> Se comparten buenas prácticas</label>
+            <label class="opt"><input type="radio" name="d6" value="0"> Se ignoran errores</label>
+            <label class="opt"><input type="radio" name="d6" value="0"> No se reporta nada</label>
+            <label class="opt"><input type="radio" name="d6" value="0"> Se usan cuentas compartidas</label>
+          </div></div>
+          <div class="q"><div class="qtitle">7) Las políticas de seguridad buscan:</div><div class="options">
+            <label class="opt"><input type="radio" name="d7" value="0"> Controlar empleados</label>
+            <label class="opt"><input type="radio" name="d7" value="1"> Proteger empresa y clientes</label>
+            <label class="opt"><input type="radio" name="d7" value="0"> Aumentar burocracia</label>
+            <label class="opt"><input type="radio" name="d7" value="0"> Reducir productividad</label>
+          </div></div>
+          <div class="q"><div class="qtitle">8) El compromiso individual:</div><div class="options">
+            <label class="opt"><input type="radio" name="d8" value="0"> No importa</label>
+            <label class="opt"><input type="radio" name="d8" value="1"> Es clave para la seguridad</label>
+            <label class="opt"><input type="radio" name="d8" value="0"> Solo importa al inicio</label>
+            <label class="opt"><input type="radio" name="d8" value="0"> Solo importa a IT</label>
+          </div></div>
+          <button class="btn primary" type="button" data-action="grade">Corregir fase</button>
+          <div class="feedback" id="fb-Desire"></div>
+        </form>
+      </div>
+
+      <!-- Knowledge -->
+      <div class="phase" id="phase-Knowledge">
+        <h2>Knowledge (Conocimiento)</h2>
+        <p><strong>Objetivo:</strong> conocer lo mínimo útil para actuar de forma segura en el día a día.</p>
+        <div class="q">
+          <div class="qtitle">Contexto teórico: ataques frecuentes a pymes</div>
+          <p style="margin:0;color:var(--muted);line-height:1.6">
+            Las pequeñas y medianas empresas son un objetivo habitual de los ciberdelincuentes debido a que 
+            suelen contar con menos recursos de protección que las grandes corporaciones. 
+            Entre los ataques más frecuentes se encuentran el <strong>phishing</strong> (correos fraudulentos para robar credenciales),
+            el <strong>ransomware</strong> (secuestro de información mediante cifrado), 
+            el <strong>robo de credenciales</strong>, la <strong>suplantación de identidad</strong> 
+            y los ataques a través de redes WiFi inseguras. 
+            Estos incidentes pueden provocar pérdidas económicas, daño reputacional 
+            y posibles sanciones legales.
+          </p>
+        </div>
+
+        <div class="q">
+          <div class="qtitle">Recursos audiovisuales recomendados</div>
+          <p style="margin:0 0 8px;color:var(--muted)">Puedes ampliar la información con los siguientes vídeos:</p>
+          <ul style="margin:0;color:var(--muted);line-height:1.6">
+            <li>
+              <a href="https://www.youtube.com/watch?v=c5D8d-zR8M0" target="_blank">
+                Vídeo teórico: ¿Qué es un ciberataque y qué tipos existen?
+              </a>
+            </li>
+            <li>
+              <a href="https://www.youtube.com/watch?v=5QID3EG2SiU" target="_blank">
+                Vídeo práctico: Cómo proteger tu empresa de ciberataques: Claves de ciberseguridad
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <h3>Preguntas abiertas</h3>
+        <div class="q"><div class="qtitle">1) ¿Cómo identificarías un correo de phishing?</div><textarea data-open="k_o1" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">2) ¿Qué pasos seguirías si sospechas de una fuga de información?</div><textarea data-open="k_o2" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">3) ¿Qué buenas prácticas aplicas para proteger datos confidenciales?</div><textarea data-open="k_o3" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <h3>Cuestionario (8 preguntas)</h3>
+        <form id="quiz-Knowledge" data-phase="Knowledge">
+          <div class="q"><div class="qtitle">1) Señal típica de phishing:</div><div class="options">
+            <label class="opt"><input type="radio" name="k1" value="1"> Dominio extraño</label>
+            <label class="opt"><input type="radio" name="k1" value="0"> Firma correcta</label>
+            <label class="opt"><input type="radio" name="k1" value="0"> Texto claro</label>
+            <label class="opt"><input type="radio" name="k1" value="0"> Email esperado</label>
+          </div></div>
+          <div class="q"><div class="qtitle">2) Ante un enlace sospechoso debes:</div><div class="options">
+            <label class="opt"><input type="radio" name="k2" value="0"> Abrirlo rápido</label>
+            <label class="opt"><input type="radio" name="k2" value="1"> No hacer clic</label>
+            <label class="opt"><input type="radio" name="k2" value="0"> Reenviarlo</label>
+            <label class="opt"><input type="radio" name="k2" value="0"> Guardarlo</label>
+          </div></div>
+          <div class="q"><div class="qtitle">3) Una contraseña segura debe:</div><div class="options">
+            <label class="opt"><input type="radio" name="k3" value="0"> Ser simple</label>
+            <label class="opt"><input type="radio" name="k3" value="1"> Ser larga y compleja</label>
+            <label class="opt"><input type="radio" name="k3" value="0"> Repetirse</label>
+            <label class="opt"><input type="radio" name="k3" value="0"> Compartirse</label>
+          </div></div>
+          <div class="q"><div class="qtitle">4) El doble factor sirve para:</div><div class="options">
+            <label class="opt"><input type="radio" name="k4" value="0"> Decorar apps</label>
+            <label class="opt"><input type="radio" name="k4" value="1"> Añadir capa extra de seguridad</label>
+            <label class="opt"><input type="radio" name="k4" value="0"> Reducir accesos</label>
+            <label class="opt"><input type="radio" name="k4" value="0"> Hacer copias</label>
+          </div></div>
+          <div class="q"><div class="qtitle">5) Los datos deben enviarse:</div><div class="options">
+            <label class="opt"><input type="radio" name="k5" value="0"> Sin protección</label>
+            <label class="opt"><input type="radio" name="k5" value="1"> Por canales seguros</label>
+            <label class="opt"><input type="radio" name="k5" value="0"> Por redes públicas</label>
+            <label class="opt"><input type="radio" name="k5" value="0"> Por cualquier app</label>
+          </div></div>
+          <div class="q"><div class="qtitle">6) Si recibes petición de datos sensibles:</div><div class="options">
+            <label class="opt"><input type="radio" name="k6" value="0"> Enviarlos rápido</label>
+            <label class="opt"><input type="radio" name="k6" value="1"> Verificar identidad</label>
+            <label class="opt"><input type="radio" name="k6" value="0"> Ignorar siempre</label>
+            <label class="opt"><input type="radio" name="k6" value="0"> Publicarlos</label>
+          </div></div>
+          <div class="q"><div class="qtitle">7) El acceso a sistemas debe ser:</div><div class="options">
+            <label class="opt"><input type="radio" name="k7" value="0"> Compartido</label>
+            <label class="opt"><input type="radio" name="k7" value="1"> Personal e intransferible</label>
+            <label class="opt"><input type="radio" name="k7" value="0"> Público</label>
+            <label class="opt"><input type="radio" name="k7" value="0"> Opcional</label>
+          </div></div>
+          <div class="q"><div class="qtitle">8) WiFi pública para trabajar:</div><div class="options">
+            <label class="opt"><input type="radio" name="k8" value="0"> Segura siempre</label>
+            <label class="opt"><input type="radio" name="k8" value="1"> Riesgosa</label>
+            <label class="opt"><input type="radio" name="k8" value="0"> Obligatoria</label>
+            <label class="opt"><input type="radio" name="k8" value="0"> Recomendada</label>
+          </div></div>
+          <button class="btn primary" type="button" data-action="grade">Corregir fase</button>
+          <div class="feedback" id="fb-Knowledge"></div>
+        </form>
+      </div>
+
+      <!-- Ability -->
+      <div class="phase" id="phase-Ability">
+        <h2>Ability (Capacidad)</h2>
+        <p><strong>Objetivo:</strong> ser capaz de aplicar lo aprendido en situaciones reales.</p>
+        <h3>Preguntas abiertas</h3>
+        <div class="q"><div class="qtitle">1) ¿Qué dificultades tienes para aplicar las políticas de seguridad?</div><textarea data-open="ab_o1" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">2) ¿Qué herramientas te ayudarían a detectar amenazas?</div><textarea data-open="ab_o2" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">3) ¿Qué harías ante un incidente real de seguridad?</div><textarea data-open="ab_o3" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <h3>Cuestionario (8 preguntas)</h3>
+        <form id="quiz-Ability" data-phase="Ability">
+          <div class="q"><div class="qtitle">1) Ante phishing detectado debes:</div><div class="options">
+            <label class="opt"><input type="radio" name="ab1" value="0"> Ignorar</label>
+            <label class="opt"><input type="radio" name="ab1" value="1"> Reportar</label>
+            <label class="opt"><input type="radio" name="ab1" value="0"> Borrar sin avisar</label>
+            <label class="opt"><input type="radio" name="ab1" value="0"> Compartir</label>
+          </div></div>
+          <div class="q"><div class="qtitle">2) Compartir contraseñas es:</div><div class="options">
+            <label class="opt"><input type="radio" name="ab2" value="0"> Aceptable</label>
+            <label class="opt"><input type="radio" name="ab2" value="1"> Riesgoso</label>
+            <label class="opt"><input type="radio" name="ab2" value="0"> Recomendado</label>
+            <label class="opt"><input type="radio" name="ab2" value="0"> Obligatorio</label>
+          </div></div>
+          <div class="q"><div class="qtitle">3) Bloquear pantalla al ausentarte:</div><div class="options">
+            <label class="opt"><input type="radio" name="ab3" value="0"> Innecesario</label>
+            <label class="opt"><input type="radio" name="ab3" value="1"> Buena práctica</label>
+            <label class="opt"><input type="radio" name="ab3" value="0"> Solo en casa</label>
+            <label class="opt"><input type="radio" name="ab3" value="0"> Opcional</label>
+          </div></div>
+          <div class="q"><div class="qtitle">4) Archivos sensibles deben:</div><div class="options">
+            <label class="opt"><input type="radio" name="ab4" value="1"> Guardarse en nube segura</label>
+            <label class="opt"><input type="radio" name="ab4" value="0"> En USB personal</label>
+            <label class="opt"><input type="radio" name="ab4" value="0"> En correo personal</label>
+            <label class="opt"><input type="radio" name="ab4" value="0"> En escritorio</label>
+          </div></div>
+          <div class="q"><div class="qtitle">5) Descargar software solo de:</div><div class="options">
+            <label class="opt"><input type="radio" name="ab5" value="0"> Cualquier web</label>
+            <label class="opt"><input type="radio" name="ab5" value="1"> Fuentes oficiales</label>
+            <label class="opt"><input type="radio" name="ab5" value="0"> Emails</label>
+            <label class="opt"><input type="radio" name="ab5" value="0"> Mensajería</label>
+          </div></div>
+          <div class="q"><div class="qtitle">6) Reportar errores mejora:</div><div class="options">
+            <label class="opt"><input type="radio" name="ab6" value="1"> Seguridad</label>
+            <label class="opt"><input type="radio" name="ab6" value="0"> Problemas</label>
+            <label class="opt"><input type="radio" name="ab6" value="0"> Tiempo</label>
+            <label class="opt"><input type="radio" name="ab6" value="0"> Costes</label>
+          </div></div>
+          <div class="q"><div class="qtitle">7) Revisar permisos de acceso:</div><div class="options">
+            <label class="opt"><input type="radio" name="ab7" value="0"> No necesario</label>
+            <label class="opt"><input type="radio" name="ab7" value="1"> Buena práctica</label>
+            <label class="opt"><input type="radio" name="ab7" value="0"> Solo IT</label>
+            <label class="opt"><input type="radio" name="ab7" value="0"> Una vez</label>
+          </div></div>
+          <div class="q"><div class="qtitle">8) Copias de seguridad sirven para:</div><div class="options">
+            <label class="opt"><input type="radio" name="ab8" value="1"> Recuperar datos</label>
+            <label class="opt"><input type="radio" name="ab8" value="0"> Borrar archivos</label>
+            <label class="opt"><input type="radio" name="ab8" value="0"> Reducir espacio</label>
+            <label class="opt"><input type="radio" name="ab8" value="0"> Compartir datos</label>
+          </div></div>
+          <button class="btn primary" type="button" data-action="grade">Corregir fase</button>
+          <div class="feedback" id="fb-Ability"></div>
+        </form>
+      </div>
+
+      <!-- Reinforcement -->
+      <div class="phase" id="phase-Reinforcement">
+        <h2>Reinforcement (Refuerzo)</h2>
+        <p><strong>Objetivo:</strong> mantener el cambio en el tiempo con hábitos, recordatorios y cultura.</p>
+        <h3>Preguntas abiertas</h3>
+        <div class="q"><div class="qtitle">1) ¿Qué acciones ayudarían a mantener la cultura de ciberseguridad en el tiempo?</div><textarea data-open="r_o1" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">2) ¿Cómo debería la empresa reconocer las buenas prácticas?</div><textarea data-open="r_o2" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <div class="q"><div class="qtitle">3) ¿Qué recordatorios o refuerzos serían útiles periódicamente?</div><textarea data-open="r_o3" placeholder="Escribe tu respuesta aquí..."></textarea></div>
+        <h3>Cuestionario (8 preguntas)</h3>
+        <form id="quiz-Reinforcement" data-phase="Reinforcement">
+          <div class="q"><div class="qtitle">1) Recordatorios periódicos ayudan a:</div><div class="options">
+            <label class="opt"><input type="radio" name="r1" value="1"> Mantener hábitos</label>
+            <label class="opt"><input type="radio" name="r1" value="0"> Molestar</label>
+            <label class="opt"><input type="radio" name="r1" value="0"> Ignorar seguridad</label>
+            <label class="opt"><input type="radio" name="r1" value="0"> Reducir interés</label>
+          </div></div>
+          <div class="q"><div class="qtitle">2) Simulaciones de phishing sirven para:</div><div class="options">
+            <label class="opt"><input type="radio" name="r2" value="1"> Evaluar preparación</label>
+            <label class="opt"><input type="radio" name="r2" value="0"> Castigar empleados</label>
+            <label class="opt"><input type="radio" name="r2" value="0"> Reducir trabajo</label>
+            <label class="opt"><input type="radio" name="r2" value="0"> Bloquear emails</label>
+          </div></div>
+          <div class="q"><div class="qtitle">3) Reconocer buenas prácticas:</div><div class="options">
+            <label class="opt"><input type="radio" name="r3" value="1"> Refuerza cultura</label>
+            <label class="opt"><input type="radio" name="r3" value="0"> No sirve</label>
+            <label class="opt"><input type="radio" name="r3" value="0"> Es innecesario</label>
+            <label class="opt"><input type="radio" name="r3" value="0"> Solo marketing</label>
+          </div></div>
+          <div class="q"><div class="qtitle">4) Revisiones periódicas permiten:</div><div class="options">
+            <label class="opt"><input type="radio" name="r4" value="1"> Detectar mejoras</label>
+            <label class="opt"><input type="radio" name="r4" value="0"> Ignorar riesgos</label>
+            <label class="opt"><input type="radio" name="r4" value="0"> Reducir seguridad</label>
+            <label class="opt"><input type="radio" name="r4" value="0"> Evitar cambios</label>
+          </div></div>
+          <div class="q"><div class="qtitle">5) Formación continua:</div><div class="options">
+            <label class="opt"><input type="radio" name="r5" value="1"> Mantiene conocimiento</label>
+            <label class="opt"><input type="radio" name="r5" value="0"> No aporta valor</label>
+            <label class="opt"><input type="radio" name="r5" value="0"> Solo para nuevos</label>
+            <label class="opt"><input type="radio" name="r5" value="0"> Opcional</label>
+          </div></div>
+          <div class="q"><div class="qtitle">6) Compartir incidentes reales:</div><div class="options">
+            <label class="opt"><input type="radio" name="r6" value="1"> Genera aprendizaje</label>
+            <label class="opt"><input type="radio" name="r6" value="0"> Da mala imagen</label>
+            <label class="opt"><input type="radio" name="r6" value="0"> Es irrelevante</label>
+            <label class="opt"><input type="radio" name="r6" value="0"> Prohibido</label>
+          </div></div>
+          <div class="q"><div class="qtitle">7) Indicadores de seguridad ayudan a:</div><div class="options">
+            <label class="opt"><input type="radio" name="r7" value="1"> Medir progreso</label>
+            <label class="opt"><input type="radio" name="r7" value="0"> Reducir control</label>
+            <label class="opt"><input type="radio" name="r7" value="0"> Evitar formación</label>
+            <label class="opt"><input type="radio" name="r7" value="0"> Ignorar riesgos</label>
+          </div></div>
+          <div class="q"><div class="qtitle">8) Cultura de seguridad sólida requiere:</div><div class="options">
+            <label class="opt"><input type="radio" name="r8" value="1"> Participación continua</label>
+            <label class="opt"><input type="radio" name="r8" value="0"> Acción puntual</label>
+            <label class="opt"><input type="radio" name="r8" value="0"> Solo IT</label>
+            <label class="opt"><input type="radio" name="r8" value="0"> Solo dirección</label>
+          </div></div>
+          <button class="btn primary" type="button" data-action="grade">Corregir fase</button>
+          <div class="feedback" id="fb-Reinforcement"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footerWrap">
+    <div class="footerTitle">Prototipo desarrollado para el TFG</div>
+    <div class="footerText">
+      Título: el factor humano como vector de riesgo: diseño de un plan de gestión del cambio para la adopción de una cultura de ciberseguridad en una pyme de servicios profesionales<br/>
+      Autora: Eva Toscano Varón · Universidad: URJC
+    </div>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+  const LS_KEY = "adkar_tfg_progreso_v1";
+  const phases = ["Awareness","Desire","Knowledge","Ability","Reinforcement"];
+  function toast(title,msg){
+    const wrap=document.getElementById('toasts');
+    const t=document.createElement('div');
+    t.className='toast';
+    t.innerHTML = `<div class="dot"></div><div><h4>${esc(title)}</h4><p>${esc(msg)}</p></div><button aria-label="Cerrar">×</button>`;
+    t.querySelector('button').onclick=()=>t.remove();
+    wrap.appendChild(t);
+    setTimeout(()=>{ if(t.isConnected) t.remove(); }, 5200);
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+  function setActivePhase(name){
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===name));
+    phases.forEach(p=>{
+      const el=document.getElementById("phase-"+p);
+      if(el) el.classList.toggle("active", p===name);
+    });
+  }
+  document.getElementById("goInicio").addEventListener("click", ()=>document.getElementById("inicio").scrollIntoView({behavior:"smooth",block:"start"}));
+  document.getElementById("goFases").addEventListener("click", ()=>document.getElementById("fases").scrollIntoView({behavior:"smooth",block:"start"}));
+  document.getElementById("ctaFases").addEventListener("click", ()=>document.getElementById("fases").scrollIntoView({behavior:"smooth",block:"start"}));
+  document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click", ()=>{setActivePhase(btn.dataset.tab);document.getElementById("fases").scrollIntoView({behavior:"smooth",block:"start"});}));
+
+  let state = { completed:{Awareness:false,Desire:false,Knowledge:false,Ability:false,Reinforcement:false}, lastSaved:null, answers:{} };
+
+  function updateProgressUI(){
+    const done = phases.filter(p=>state.completed[p]).length;
+    const pct = Math.round((done/phases.length)*100);
+    document.getElementById("doneCount").textContent = done;
+    document.getElementById("globalPct").textContent = pct;
+    document.getElementById("globalBar").style.width = pct + "%";
+    document.getElementById("doneBar").style.width = pct + "%";
+    document.getElementById("lastSaved").textContent = state.lastSaved ? state.lastSaved : "—";
+  }
+
+  function gradePhase(formEl){
+    const phase = formEl.dataset.phase;
+    const radios = formEl.querySelectorAll('input[type="radio"]');
+    const groups = new Map();
+    radios.forEach(r=>{ if(!groups.has(r.name)) groups.set(r.name, []); groups.get(r.name).push(r); });
+    let answered=0, correct=0;
+    groups.forEach(items=>{
+      const chosen = items.find(x=>x.checked);
+      if(chosen){ answered++; if(Number(chosen.value)===1) correct++; }
+    });
+    const fb = document.getElementById("fb-"+phase);
+    fb.style.display="block";
+    if(answered<8){
+      fb.className="feedback bad";
+      fb.innerHTML = `Te faltan <strong>${8-answered}</strong> preguntas por contestar. Contesta todas para completar la fase.`;
+      toast("Faltan respuestas","Completa las 8 preguntas para corregir la fase.");
+      return;
+    }
+    state.completed[phase]=true;
+    const scorePct = Math.round((correct/8)*100);
+    fb.className="feedback ok";
+    fb.innerHTML = `Fase corregida ✅ — aciertos: <strong>${correct}/8</strong> (${scorePct}%). Esta fase queda marcada como completada.`;
+    toast("Fase completada", `${phase}: ${correct}/8 (${scorePct}%).`);
+    updateProgressUI();
+  }
+
+  function captureAnswers(){
+    document.querySelectorAll('input[type="radio"]').forEach(r=>{ if(r.checked) state.answers[r.name]=r.value; });
+    document.querySelectorAll("textarea[data-open]").forEach(t=>{ state.answers[t.dataset.open]=t.value; });
+  }
+  function applyAnswers(){
+    document.querySelectorAll('input[type="radio"]').forEach(r=>{
+      const saved = state.answers[r.name];
+      if(saved!==undefined && String(saved)===String(r.value)) r.checked=true;
+    });
+    document.querySelectorAll("textarea[data-open]").forEach(t=>{
+      const saved = state.answers[t.dataset.open];
+      if(saved!==undefined) t.value=saved;
+    });
+  }
+
+  document.querySelectorAll('button[data-action="grade"]').forEach(btn=>btn.addEventListener("click", ()=>{
+    const form = btn.closest("form"); if(form) gradePhase(form);
+  }));
+
+  document.getElementById("saveBtn").addEventListener("click", ()=>{
+    captureAnswers();
+    state.lastSaved = new Date().toLocaleString("es-ES");
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    updateProgressUI();
+    toast("Guardado","Progreso guardado en tu navegador.");
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", ()=>{
+    if(!confirm("¿Reiniciar el progreso? Se borrarán respuestas guardadas en este navegador.")) return;
+    localStorage.removeItem(LS_KEY);
+    state = { completed:{Awareness:false,Desire:false,Knowledge:false,Ability:false,Reinforcement:false}, lastSaved:null, answers:{} };
+    document.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=false);
+    document.querySelectorAll("textarea[data-open]").forEach(t=>t.value="");
+    document.querySelectorAll(".feedback").forEach(f=>{f.style.display="none"; f.className="feedback"; f.textContent="";});
+    updateProgressUI();
+    toast("Reiniciado","Se ha borrado el progreso local.");
+    setActivePhase("Awareness");
+    document.getElementById("inicio").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  (function init(){
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      try{
+        const loaded = JSON.parse(raw);
+        if(loaded && loaded.completed && loaded.answers) state = loaded;
+      }catch(e){}
+    }
+    applyAnswers();
+    updateProgressUI();
+    setActivePhase("Awareness");
+  })();
+</script>
+</body>
+</html>
